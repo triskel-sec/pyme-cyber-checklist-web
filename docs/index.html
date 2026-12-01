@@ -1,0 +1,349 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PyME Cyber Checklist — Diagnóstico de Madurez en Ciberseguridad</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --primary: #1D4ED8;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .hero { background:linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #1D4ED8 100%); color:#fff; padding:26px 16px 34px; }
+    .wrap { max-width:1040px; margin:0 auto; }
+    h1 { margin:4px 0 6px; font-size:27px; }
+    .sub { margin:0; opacity:0.9; font-size:15px; }
+    .toolbar { background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px; margin:-20px auto 16px; box-shadow:0 10px 25px rgba(15,23,42,0.08); display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+    .field { flex:1; min-width:190px; }
+    .field label { display:block; font-size:12px; font-weight:800; color:var(--muted); margin-bottom:4px; text-transform:uppercase; }
+    .input { width:100%; padding:10px 12px; font-size:15px; border:1.5px solid #CBD5E1; border-radius:10px; outline:none; }
+    .input:focus { border-color:var(--primary); }
+    .btn { border:none; border-radius:10px; padding:11px 16px; font-size:14px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-green { background:var(--green); color:#fff; }
+    .btn-soft { background:#E2E8F0; color:var(--text); }
+    .dash-grid { display:grid; grid-template-columns:280px 1fr; gap:16px; margin-bottom:18px; }
+    @media (max-width:780px) { .dash-grid { grid-template-columns:1fr; } }
+    .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 3px 10px rgba(0,0,0,0.04); margin-bottom:16px; }
+    .score-ring { width:130px; height:130px; border-radius:50%; margin:8px auto 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:10px solid #CBD5E1; font-weight:900; }
+    .pillar-bar { margin-bottom:10px; }
+    .pillar-bar-top { display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:4px; }
+    .bar-track { height:10px; background:#E2E8F0; border-radius:999px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:999px; transition:width 0.25s ease; }
+    .sec-title { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 12px; font-size:19px; }
+    .ctrl-row { border:1.5px solid var(--border); border-radius:12px; padding:13px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .ctrl-row.st-ok { border-color:#86EFAC; background:#F0FDF4; }
+    .ctrl-row.st-part { border-color:#FCD34D; background:#FFFBEB; }
+    .ctrl-row.st-no { border-color:#FCA5A5; background:#FEF2F2; }
+    .ctrl-info { flex:1; min-width:220px; }
+    .ctrl-title { font-weight:800; font-size:15px; }
+    .ctrl-desc { font-size:13.5px; color:var(--muted); margin-top:3px; }
+    .prio { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; margin-right:6px; }
+    .p-crit { background:var(--red-bg); color:var(--red); }
+    .p-high { background:var(--amber-bg); color:var(--amber); }
+    .p-med { background:#DBEAFE; color:#1D4ED8; }
+    .state-btns { display:flex; gap:6px; flex-wrap:wrap; }
+    .st-btn { border:1.5px solid #CBD5E1; background:#fff; border-radius:9px; padding:8px 11px; font-size:13px; font-weight:800; cursor:pointer; color:#334155; }
+    .st-btn.active-ok { background:var(--green); color:#fff; border-color:var(--green); }
+    .st-btn.active-part { background:#D97706; color:#fff; border-color:#D97706; }
+    .st-btn.active-no { background:var(--red); color:#fff; border-color:var(--red); }
+    .plan-item { padding:10px 12px; border-left:4px solid var(--red); background:#FEF2F2; border-radius:8px; margin-bottom:8px; font-size:14px; }
+    .plan-item.high { border-left-color:#D97706; background:#FFFBEB; }
+    @media print {
+      .no-print { display:none !important; }
+      body { background:#fff; }
+      .hero { background:#0F172A !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .card, .ctrl-row { break-inside:avoid; box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div style="font-size:13px; font-weight:700; opacity:0.85;">🛡️ CONSULTORÍA DE CIBERSEGURIDAD PYME</div>
+      <h1>Diagnóstico de Madurez en Ciberseguridad (30 Controles)</h1>
+      <p class="sub">Evaluación práctica de 6 pilares clave para empresas y PyMEs industriales con puntaje automático, plan de acción priorizado y reporte imprimible en PDF.</p>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding:0 16px 50px;">
+    <div class="toolbar no-print">
+      <div class="field">
+        <label>Empresa evaluada</label>
+        <input id="inpEmpresa" class="input" placeholder="Ej. Logística Industrial del Norte S.A." oninput="guardarMeta()">
+      </div>
+      <div class="field">
+        <label>Consultor responsable</label>
+        <input id="inpConsultor" class="input" value="Triskel" oninput="guardarMeta()">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-soft" onclick="cargarDemo()">🧪 Cargar ejemplo</button>
+        <button class="btn btn-soft" onclick="reiniciar()">🗑️ Limpiar</button>
+        <button class="btn btn-green" onclick="window.print()">🖨️ Exportar PDF</button>
+      </div>
+    </div>
+
+    <div id="printHeader" class="card" style="display:none;"></div>
+
+    <div class="dash-grid">
+      <div class="card" style="text-align:center; margin-bottom:0;">
+        <div style="font-size:13px; font-weight:800; color:var(--muted);">NIVEL DE MADUREZ GLOBAL</div>
+        <div id="scoreRing" class="score-ring">
+          <span id="scoreVal" style="font-size:36px; line-height:1;">0%</span>
+          <span id="scoreLbl" style="font-size:11px; margin-top:4px;">SIN EVALUAR</span>
+        </div>
+        <div id="scoreCounts" style="font-size:13px; color:var(--muted);">0 de 30 controles respondidos</div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <h3 style="margin:0 0 12px; font-size:16px;">📊 Puntaje por Pilar de Seguridad</h3>
+        <div id="pillarBars"></div>
+      </div>
+    </div>
+
+    <div class="card" id="planAccionCard" style="display:none;">
+      <h3 style="margin:0 0 10px; font-size:18px;">🚨 Plan de Acción Priorizado (Brechas Críticas y Altas)</h3>
+      <div id="planAccionList"></div>
+    </div>
+
+    <div id="checklistContainer"></div>
+  </main>
+
+  <script>
+    const PILARES = [
+      {
+        id: 'identidad',
+        nombre: '1. Identidad y Control de Accesos',
+        controles: [
+          { id: 'id1', prio: 'CRITICO', pts: 5, titulo: 'Autenticación de dos pasos (2FA/MFA) obligatoria', desc: 'Activa en todos los correos (M365 / Google Workspace), banca, ERP y VPN.', accion: 'Activar MFA obligatorio para el 100% de usuarios empezando por dirección y finanzas.' },
+          { id: 'id2', prio: 'CRITICO', pts: 5, titulo: 'Baja inmediata de cuentas de ex-empleados', desc: 'Existe proceso para revocar correos, ERP y carpetas el mismo día que alguien sale.', accion: 'Auditar usuarios activos hoy y establecer checklist de baja con RH.' },
+          { id: 'id3', prio: 'ALTO', pts: 3, titulo: 'Cuentas individuales (sin contraseñas compartidas)', desc: 'Cada empleado tiene su propio usuario en PC, correo y sistema administrativo.', accion: 'Eliminar usuarios genéricos (ej. ventas@, admin compartido) donde exista manejo de dinero o datos.' },
+          { id: 'id4', prio: 'ALTO', pts: 3, titulo: 'Uso de gestor de contraseñas empresarial', desc: 'Las claves no se guardan en notas de papel, Excel sin cifrar ni chats de WhatsApp.', accion: 'Implementar gestor seguro (Bitwarden / 1Password) y contraseñas únicas de 12+ caracteres.' },
+          { id: 'id5', prio: 'MEDIO', pts: 2, titulo: 'Principio de mínimo privilegio', desc: 'Los usuarios diarios no trabajan con permisos de Administrador en Windows.', accion: 'Separar cuenta de administrador de TI de las cuentas operativas.' }
+        ]
+      },
+      {
+        id: 'correo',
+        nombre: '2. Correo Corporativo y Anti-Phishing',
+        controles: [
+          { id: 'co1', prio: 'CRITICO', pts: 5, titulo: 'SPF, DKIM y DMARC (p=quarantine o p=reject)', desc: 'El dominio corporativo está blindado contra suplantación de correos.', accion: 'Configurar SPF estricto, firma DKIM y política DMARC en el DNS del dominio.' },
+          { id: 'co2', prio: 'CRITICO', pts: 5, titulo: 'Doble verificación para cambios de CLABE / pagos', desc: 'Todo cambio bancario de proveedor se confirma por llamada telefónica conocida.', accion: 'Establecer regla escrita obligatoria: nunca cambiar cuenta bancaria solo por correo o WhatsApp.' },
+          { id: 'co3', prio: 'ALTO', pts: 3, titulo: 'Bloqueo de reenvío automático a correos personales', desc: 'No se permite reenviar correos corporativos automáticamente a Gmail/Hotmail personal.', accion: 'Deshabilitar auto-forwarding externo en Microsoft 365 / Google Workspace.' },
+          { id: 'co4', prio: 'ALTO', pts: 3, titulo: 'Etiquetado de correos externos y filtro anti-spam', desc: 'Los correos que vienen de fuera muestran aviso visual para detectar suplantaciones.', accion: 'Activar banner de remitente externo y políticas anti-phishing avanzadas.' },
+          { id: 'co5', prio: 'MEDIO', pts: 2, titulo: 'WhatsApp Business protegido con PIN de verificación', desc: 'El número oficial de la empresa tiene verificación en 2 pasos activa.', accion: 'Activar PIN de 6 dígitos en WhatsApp en todos los teléfonos corporativos.' }
+        ]
+      },
+      {
+        id: 'respaldos',
+        nombre: '3. Respaldos y Protección Anti-Ransomware',
+        controles: [
+          { id: 're1', prio: 'CRITICO', pts: 5, titulo: 'Regla de respaldo 3-2-1 aplicada', desc: '3 copias de datos críticos (contabilidad, ERP, facturas), 2 medios distintos, 1 fuera de la oficina.', accion: 'Implementar respaldos automáticos diarios con copia en nube cifrada e inmutable.' },
+          { id: 're2', prio: 'CRITICO', pts: 5, titulo: 'Copia desconectada o inmutable (anti-ransomware)', desc: 'Al menos un respaldo no puede ser borrado ni cifrado si se infecta un servidor.', accion: 'Configurar disco offline rotativo o bucket/nube con retención inmutable.' },
+          { id: 're3', prio: 'ALTO', pts: 3, titulo: 'Pruebas periódicas de restauración', desc: 'Se ha probado recuperar un respaldo en los últimos 3 meses.', accion: 'Agendar simulacro trimestral de recuperación y documentar tiempos.' },
+          { id: 're4', prio: 'ALTO', pts: 3, titulo: 'Respaldo de nube (Google Drive / OneDrive / Correo)', desc: 'Existe respaldo externo por si se borran archivos masivamente o se compromete una cuenta.', accion: 'Configurar respaldo programado de carpetas críticas de operación.' },
+          { id: 're5', prio: 'MEDIO', pts: 2, titulo: 'Protección eléctrica (No-Break / UPS) en servidores', desc: 'Equipos críticos y router están protegidos contra apagones del parque industrial.', accion: 'Colocar UPS en servidor, NAS y firewall principal.' }
+        ]
+      },
+      {
+        id: 'red',
+        nombre: '4. Red, Wi-Fi y Equipos (Endpoints)',
+        controles: [
+          { id: 'rd1', prio: 'CRITICO', pts: 5, titulo: 'Sin Escritorio Remoto (RDP 3389) expuesto a Internet', desc: 'El acceso remoto al servidor/ERP se hace únicamente por VPN con 2FA.', accion: 'Cerrar de inmediato el puerto 3389 en el router/firewall e instalar VPN segura (WireGuard/Tailscale).' },
+          { id: 'rd2', prio: 'ALTO', pts: 3, titulo: 'Red Wi-Fi de invitados separada de la red de oficina', desc: 'Visitantes y teléfonos personales no pueden ver computadoras ni impresoras internas.', accion: 'Crear VLAN / SSID exclusivo para invitados con aislamiento de clientes.' },
+          { id: 'rd3', prio: 'ALTO', pts: 3, titulo: 'Antivirus / EDR activo y gestionado en todos los equipos', desc: 'Todas las PCs tienen protección actualizada (no software pirata ni desactivado).', accion: 'Estandarizar antivirus corporativo o Microsoft Defender administrado.' },
+          { id: 'rd4', prio: 'ALTO', pts: 3, titulo: 'Actualizaciones de Windows y software al día', desc: 'Sin equipos con Windows 7/8 sin soporte ni parches pendientes por meses.', accion: 'Activar actualizaciones automáticas y planear reemplazo de sistemas obsoletos.' },
+          { id: 'rd5', prio: 'MEDIO', pts: 2, titulo: 'Contraseña cambiada en router, firewall y cámaras', desc: 'Ningún equipo de red ni DVR conserva credenciales de fábrica.', accion: 'Cambiar contraseñas por defecto y desactivar administración remota por WAN.' }
+        ]
+      },
+      {
+        id: 'datos',
+        nombre: '5. Datos, Privacidad y Continuidad',
+        controles: [
+          { id: 'da1', prio: 'ALTO', pts: 3, titulo: 'Cifrado de discos (BitLocker / FileVault) en laptops', desc: 'Si roban una laptop de ventas o dirección, no pueden leer los archivos.', accion: 'Activar BitLocker en laptops Windows y respaldar llaves de recuperación.' },
+          { id: 'da2', prio: 'ALTO', pts: 3, titulo: 'Inventario actualizado de equipos y licencias', desc: 'Se sabe qué PC, celular y licencia tiene asignada cada persona.', accion: 'Crear hoja de inventario de activos asignados y responsables.' },
+          { id: 'da3', prio: 'MEDIO', pts: 2, titulo: 'Bloqueo automático de pantalla por inactividad', desc: 'Las computadoras se bloquean tras 5 minutos sin uso.', accion: 'Configurar bloqueo automático y requerir contraseña al despertar.' },
+          { id: 'da4', prio: 'MEDIO', pts: 2, titulo: 'Aviso de Privacidad (LFPDPPP) y manejo de datos', desc: 'La empresa resguarda adecuadamente datos de clientes y empleados.', accion: 'Revisar acceso a expedientes de RH y clientes solo al personal autorizado.' },
+          { id: 'da5', prio: 'MEDIO', pts: 2, titulo: 'Software 100% legal (sin activadores KMS/cracks)', desc: 'No se usan programas piratas que suelen incluir troyanos y robadores de claves.', accion: 'Eliminar software pirata y migrar a licencias oficiales o alternativas open-source.' }
+        ]
+      },
+      {
+        id: 'cultura',
+        nombre: '6. Cultura y Respuesta a Incidentes',
+        controles: [
+          { id: 'cu1', prio: 'ALTO', pts: 3, titulo: 'Capacitación anual/semestral contra estafas y phishing', desc: 'El personal sabe identificar correos falsos, enlaces maliciosos y fraudes telefónicos.', accion: 'Impartir taller práctico de 45 min con ejemplos reales del sector.' },
+          { id: 'cu2', prio: 'ALTO', pts: 3, titulo: 'Protocolo claro de qué hacer si alguien hace clic en virus', desc: 'El equipo sabe avisar de inmediato y desconectar red sin miedo a represalias.', accion: 'Publicar tarjeta de 4 pasos de emergencia y contacto directo de soporte TI.' },
+          { id: 'cu3', prio: 'MEDIO', pts: 2, titulo: 'Contactos de emergencia documentados fuera de la red', desc: 'Teléfonos de banco, proveedor de internet, hosting y soporte disponibles en papel.', accion: 'Imprimir hoja de contingencia para dirección y administración.' },
+          { id: 'cu4', prio: 'MEDIO', pts: 2, titulo: 'Revisión periódica de accesos y cuentas administrativas', desc: 'Cada 6 meses se revisa quién tiene acceso a carpetas, bancos y paneles.', accion: 'Agendar auditoría semestral de accesos y permisos.' },
+          { id: 'cu5', prio: 'MEDIO', pts: 2, titulo: 'Control sobre memorias USB desconocidas', desc: 'Política de no conectar USBs externas o encontradas sin escaneo previo.', accion: 'Educar al equipo y restringir ejecución automática en equipos críticos.' }
+        ]
+      }
+    ];
+
+    const STORE_KEY = 'pyme_cyber_checklist_v1';
+    let STATE = { empresa: '', consultor: 'Triskel', respuestas: {} };
+
+    function cargarEstado() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+        if (s) STATE = Object.assign(STATE, s);
+      } catch (e) {}
+      document.getElementById('inpEmpresa').value = STATE.empresa || '';
+      document.getElementById('inpConsultor').value = STATE.consultor || 'Triskel';
+    }
+
+    function guardarEstado() { localStorage.setItem(STORE_KEY, JSON.stringify(STATE)); }
+
+    function guardarMeta() {
+      STATE.empresa = document.getElementById('inpEmpresa').value.trim();
+      STATE.consultor = document.getElementById('inpConsultor').value.trim();
+      guardarEstado();
+      renderDashboard();
+    }
+
+    function setRespuesta(idCtrl, val) {
+      STATE.respuestas[idCtrl] = val;
+      guardarEstado();
+      renderTodo();
+    }
+
+    function reiniciar() {
+      if (!confirm('¿Reiniciar todas las respuestas de este diagnóstico?')) return;
+      STATE.respuestas = {};
+      guardarEstado();
+      renderTodo();
+    }
+
+    function cargarDemo() {
+      STATE.empresa = 'Manufacturas Industriales del Bajío S.A. de C.V.';
+      STATE.consultor = 'Triskel — Consultor TI & Ciberseguridad';
+      document.getElementById('inpEmpresa').value = STATE.empresa;
+      document.getElementById('inpConsultor').value = STATE.consultor;
+      STATE.respuestas = {
+        id1:'no', id2:'part', id3:'ok', id4:'no', id5:'part',
+        co1:'no', co2:'part', co3:'no', co4:'ok', co5:'ok',
+        re1:'part', re2:'no', re3:'no', re4:'part', re5:'ok',
+        rd1:'no', rd2:'ok', rd3:'ok', rd4:'part', rd5:'ok',
+        da1:'no', da2:'part', da3:'ok', da4:'ok', da5:'ok',
+        cu1:'no', cu2:'no', cu3:'part', cu4:'no', cu5:'ok'
+      };
+      guardarEstado();
+      renderTodo();
+    }
+
+    function renderTodo() { renderDashboard(); renderChecklist(); }
+
+    function renderDashboard() {
+      let totalPts = 0, maxPts = 0, respondidos = 0, totalControles = 0;
+      const brechas = [];
+      let barsHtml = '';
+
+      PILARES.forEach(function(p) {
+        let pPts = 0, pMax = 0;
+        p.controles.forEach(function(c) {
+          totalControles++;
+          maxPts += c.pts;
+          pMax += c.pts;
+          const r = STATE.respuestas[c.id];
+          if (r) respondidos++;
+          if (r === 'ok') { totalPts += c.pts; pPts += c.pts; }
+          else if (r === 'part') { totalPts += c.pts * 0.5; pPts += c.pts * 0.5; }
+          if ((r === 'no' || r === 'part') && (c.prio === 'CRITICO' || c.prio === 'ALTO')) {
+            brechas.push({ pilar: p.nombre, control: c, estado: r });
+          }
+        });
+        const pct = Math.round((pPts / Math.max(1, pMax)) * 100);
+        const col = pct >= 80 ? '#15803D' : (pct >= 50 ? '#D97706' : '#DC2626');
+        barsHtml +=
+          '<div class="pillar-bar">' +
+            '<div class="pillar-bar-top"><span>' + p.nombre + '</span><span style="color:' + col + ';">' + pct + '%</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + col + ';"></div></div>' +
+          '</div>';
+      });
+
+      const score = Math.round((totalPts / Math.max(1, maxPts)) * 100);
+      const col = respondidos === 0 ? '#64748B' : (score >= 80 ? '#15803D' : (score >= 55 ? '#D97706' : '#DC2626'));
+      const lbl = respondidos === 0 ? 'SIN EVALUAR' : (score >= 80 ? 'SÓLIDO' : (score >= 55 ? 'EN DESARROLLO' : 'RIESGO CRÍTICO'));
+
+      const ring = document.getElementById('scoreRing');
+      ring.style.borderColor = col;
+      ring.style.color = col;
+      document.getElementById('scoreVal').textContent = score + '%';
+      document.getElementById('scoreLbl').textContent = lbl;
+      document.getElementById('scoreCounts').textContent = respondidos + ' de ' + totalControles + ' controles evaluados';
+      document.getElementById('pillarBars').innerHTML = barsHtml;
+
+      const ph = document.getElementById('printHeader');
+      if (STATE.empresa) {
+        ph.style.display = 'block';
+        ph.innerHTML = '<b>Empresa:</b> ' + esc(STATE.empresa) + ' &nbsp;|&nbsp; <b>Consultor:</b> ' + esc(STATE.consultor) + ' &nbsp;|&nbsp; <b>Fecha:</b> ' + new Date().toLocaleDateString('es-MX');
+      } else {
+        ph.style.display = 'none';
+      }
+
+      brechas.sort(function(a, b) {
+        const order = { CRITICO: 0, ALTO: 1 };
+        if (order[a.control.prio] !== order[b.control.prio]) return order[a.control.prio] - order[b.control.prio];
+        return (a.estado === 'no' ? 0 : 1) - (b.estado === 'no' ? 0 : 1);
+      });
+
+      const planCard = document.getElementById('planAccionCard');
+      if (brechas.length) {
+        planCard.style.display = 'block';
+        document.getElementById('planAccionList').innerHTML = brechas.map(function(b) {
+          const esCrit = b.control.prio === 'CRITICO';
+          return (
+            '<div class="plan-item' + (!esCrit ? ' high' : '') + '">' +
+              '<b>[' + b.control.prio + '] ' + esc(b.control.titulo) + '</b> (' + (b.estado === 'no' ? 'No cumple' : 'Parcial') + ')<br>' +
+              '<span>👉 ' + esc(b.control.accion) + '</span>' +
+            '</div>'
+          );
+        }).join('');
+      } else {
+        planCard.style.display = 'none';
+      }
+    }
+
+    function renderChecklist() {
+      document.getElementById('checklistContainer').innerHTML = PILARES.map(function(p) {
+        const rows = p.controles.map(function(c) {
+          const r = STATE.respuestas[c.id] || '';
+          const rowCls = r === 'ok' ? ' st-ok' : (r === 'part' ? ' st-part' : (r === 'no' ? ' st-no' : ''));
+          const pCls = c.prio === 'CRITICO' ? 'p-crit' : (c.prio === 'ALTO' ? 'p-high' : 'p-med');
+          return (
+            '<div class="ctrl-row' + rowCls + '">' +
+              '<div class="ctrl-info">' +
+                '<div class="ctrl-title"><span class="prio ' + pCls + '">' + c.prio + '</span>' + esc(c.titulo) + '</div>' +
+                '<div class="ctrl-desc">' + esc(c.desc) + '</div>' +
+              '</div>' +
+              '<div class="state-btns no-print">' +
+                '<button class="st-btn' + (r === 'ok' ? ' active-ok' : '') + '" onclick="setRespuesta(\'' + c.id + '\', \'ok\')">✅ Cumple</button>' +
+                '<button class="st-btn' + (r === 'part' ? ' active-part' : '') + '" onclick="setRespuesta(\'' + c.id + '\', \'part\')">⚠️ Parcial</button>' +
+                '<button class="st-btn' + (r === 'no' ? ' active-no' : '') + '" onclick="setRespuesta(\'' + c.id + '\', \'no\')">❌ No</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+        return '<div class="card"><h2 class="sec-title">' + esc(p.nombre) + '</h2>' + rows + '</div>';
+      }).join('');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    cargarEstado();
+    renderTodo();
+  </script>
+</body>
+</html>
